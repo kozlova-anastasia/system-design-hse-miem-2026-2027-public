@@ -1,0 +1,27 @@
+ANALYZE
+                                                              QUERY PLAN
+--------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=454.99..455.00 rows=1 width=8) (actual time=0.203..0.204 rows=1 loops=1)
+   Buffers: shared hit=38
+   ->  Bitmap Heap Scan on holds  (cost=43.84..454.36 rows=250 width=0) (actual time=0.083..0.193 rows=250 loops=1)
+         Recheck Cond: ((event_id = '10000000-0000-4000-8000-000000000001'::uuid) AND (status = ANY ('{active,confirmed}'::text[])))
+         Filter: ((sector_id = '30000000-0000-4000-8000-0000000003eb'::uuid) AND (status = 'confirmed'::text))
+         Rows Removed by Filter: 751
+         Heap Blocks: exact=30
+         Buffers: shared hit=38
+         ->  Bitmap Index Scan on holds_taken_uidx  (cost=0.00..43.78 rows=1001 width=0) (actual time=0.069..0.070 rows=1015 loops=1)
+               Index Cond: (event_id = '10000000-0000-4000-8000-000000000001'::uuid)
+               Buffers: shared hit=8
+ Planning:
+   Buffers: shared hit=66
+ Planning Time: 0.445 ms
+ Execution Time: 0.244 ms
+(15 rows)
+
+              sector_id               | count |  min   |  max   | max
+--------------------------------------+-------+--------+--------+-----
+ 30000000-0000-4000-8000-0000000003ea |  5250 | 500000 | 725000 | 246
+ 30000000-0000-4000-8000-0000000003eb |  5250 | 500000 | 725000 | 246
+ 30000000-0000-4000-8000-0000000003e9 |  5251 | 500000 | 725000 | 247
+ 30000000-0000-4000-8000-0000000003ec |  5250 | 500000 | 725000 | 246
+(4 rows)

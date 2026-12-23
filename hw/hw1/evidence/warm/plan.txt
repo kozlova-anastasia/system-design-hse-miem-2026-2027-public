@@ -1,0 +1,22 @@
+ANALYZE
+                                                                   QUERY PLAN
+------------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=38.27..38.28 rows=1 width=8) (actual time=0.121..0.121 rows=1 loops=1)
+   Buffers: shared hit=29
+   ->  Index Only Scan using holds_sector_sales_idx on holds  (cost=0.15..37.65 rows=250 width=0) (actual time=0.025..0.109 rows=250 loops=1)
+         Index Cond: ((event_id = '10000000-0000-4000-8000-000000000001'::uuid) AND (sector_id = '30000000-0000-4000-8000-0000000003eb'::uuid))
+         Heap Fetches: 250
+         Buffers: shared hit=29
+ Planning:
+   Buffers: shared hit=73
+ Planning Time: 0.607 ms
+ Execution Time: 0.153 ms
+(10 rows)
+
+              sector_id               | count |  min   |  max   | max
+--------------------------------------+-------+--------+--------+-----
+ 30000000-0000-4000-8000-0000000003ea |  5250 | 500000 | 725000 | 246
+ 30000000-0000-4000-8000-0000000003eb |  5250 | 500000 | 725000 | 246
+ 30000000-0000-4000-8000-0000000003e9 |  5250 | 500000 | 725000 | 246
+ 30000000-0000-4000-8000-0000000003ec |  5249 | 500000 | 725000 | 245
+(4 rows)

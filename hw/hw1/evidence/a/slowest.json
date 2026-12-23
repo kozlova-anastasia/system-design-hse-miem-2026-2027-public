@@ -1,0 +1,14 @@
+{
+  "time": "2026-12-23T10:59:53.229819711Z",
+  "level": "INFO",
+  "msg": "http",
+  "request_id": "164a6b813a67/uziXhE1UuF-001587",
+  "method": "POST",
+  "route": "/v1/holds",
+  "path": "/v1/holds",
+  "status": 201,
+  "bytes": 308,
+  "duration_ms": 369.141,
+  "trace_id": "d857c450057578050ee8c6269c62b183",
+  "span_id": "26d772e91a7fe3b7"
+}

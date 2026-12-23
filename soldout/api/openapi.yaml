@@ -335,7 +335,10 @@ components:
         expires_at: { type: string, format: date-time }
     Hold:
       type: object
+      required: [price_minor, sold_before]
       properties:
+        price_minor: { type: integer, format: int64, minimum: 1, description: Цена при резерве в копейках }
+        sold_before: { type: integer, minimum: 0, description: Число проданных мест в секторе при расчёте }
         id: { type: string, format: uuid }
         event_id: { type: string, format: uuid }
         seat_id: { type: integer, format: int64 }

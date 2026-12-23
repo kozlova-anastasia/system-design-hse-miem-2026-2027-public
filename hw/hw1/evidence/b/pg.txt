@@ -1,0 +1,23 @@
+ calls |   ms    | mean_ms | shared_blks_hit |                                                                       left
+-------+---------+---------+-----------------+---------------------------------------------------------------------------------------------------------------------------------------------------
+  2002 | 221.134 |  0.1105 |            8079 | /* catalog.bump_sector_version */ INSERT INTO catalog_sector_version (event_id, sector_id, version, updated_at) VALUES ($1, $2, $3, now()) ON CON
+  3003 | 214.213 |  0.0713 |           28168 | /* booking.get_order */ SELECT o.id, o.event_id, o.user_id, o.status, o.amount::text, o.idempotency_key, o.created_at, o.updated_at, coalesce(arr
+  1001 | 187.344 |  0.1872 |          279053 | /* booking.count_user_holds */ SELECT count(*) FROM holds WHERE event_id = $1 AND user_id = $2 AND status IN ($3, $4)
+  1001 | 160.583 |  0.1604 |           19114 | /* booking.insert_hold */ INSERT INTO holds (id, event_id, seat_id, user_id, status, expires_at, created_at, sector_id, sold_before, price_minor)
+  2002 | 142.089 |  0.0710 |           11693 | /* catalog.projection_upsert */ INSERT INTO catalog_seat_state (event_id, seat_id, sector_id, state, version, updated_at) VALUES ($1, $2, $3, $4,
+  1001 | 125.260 |  0.1251 |           14668 | /* booking.insert_order_item */ INSERT INTO order_items (order_id, hold_id) VALUES ($1, $2)
+  1001 | 104.555 |  0.1045 |           15075 | /* booking.update_hold */ UPDATE holds SET status = $2, expires_at = $3 WHERE id = $1
+  3003 |  93.207 |  0.0310 |           12012 | /* booking.holds_for_update */ SELECT id, event_id, seat_id, user_id, status, expires_at, created_at, sector_id, sold_before, price_minor FROM ho
+  1001 |  90.276 |  0.0902 |            9590 | /* booking.list_user_orders */ SELECT o.id, o.event_id, o.user_id, o.status, o.amount::text, o.idempotency_key, o.created_at, o.updated_at, coale
+  1001 |  89.670 |  0.0896 |           56794 | /* booking.seat_sold */ SELECT EXISTS (SELECT $3 FROM holds WHERE event_id = $1 AND seat_id = $2 AND status = $4)
+  1001 |  88.140 |  0.0881 |           11150 | /* ticketing.insert */ INSERT INTO tickets (id, order_id, event_id, seat_id, code, issued_at) VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT (order_
+  1001 |  80.465 |  0.0804 |           10149 | /* notifier.notification_insert */ INSERT INTO notifications (id, order_id, event_id, user_id, kind, payload, status, created_at, updated_at) VAL
+  1001 |  80.114 |  0.0800 |            9768 | /* booking.insert_order */ INSERT INTO orders (id, event_id, user_id, status, amount, idempotency_key, created_at, updated_at) VALUES ($1, $2, $3
+  2002 |  79.366 |  0.0396 |            8428 | /* booking.lock_order */ SELECT id FROM orders WHERE id = $1 FOR UPDATE
+  1004 |  75.866 |  0.0756 |            7183 | /* notifier.processed_insert */ INSERT INTO notifier.processed_events (event_id, consumer) VALUES ($1, $2) ON CONFLICT DO NOTHING RETURNING $3
+  1001 |  74.037 |  0.0740 |            6651 | /* queue.insert_admission */ INSERT INTO admissions (token, event_id, user_id, issued_at, expires_at) VALUES ($1, $2, $3, $4, $5)
+  2002 |  72.402 |  0.0362 |            6006 | /* catalog.seat_sector */ SELECT sector_id FROM seats WHERE id = $1
+   930 |  70.866 |  0.0762 |            5032 | /* notifier.notification_status */ UPDATE notifications SET status = $2, attempts = greatest(attempts, $3), updated_at = now() WHERE id = $1
+  1001 |  68.802 |  0.0687 |            7194 | /* payment.insert */ INSERT INTO payments (id, order_id, status, psp_ref, idempotency_key, created_at) VALUES ($1, $2, $3, $4, $5, $6)
+  1001 |  66.193 |  0.0661 |            4004 | /* catalog.get_seat */ SELECT s.id, s.sector_id, sec.venue_id, s.row_no, s.seat_no FROM seats s JOIN sectors sec ON sec.id = s.sector_id WHERE s.
+(20 rows)

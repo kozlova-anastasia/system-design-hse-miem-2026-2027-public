@@ -1,0 +1,44 @@
+File: soldout
+Build ID: a43f453c02d0d691fa7933cd1c080ee4bf62e757
+Type: cpu
+Time: 2026-12-23 14:01:01 MSK
+Duration: 23s, Total samples = 6.95s (30.22%)
+Showing nodes accounting for 4.39s, 63.17% of 6.95s total
+Dropped 464 nodes (cum <= 0.03s)
+Showing top 35 nodes out of 341
+      flat  flat%   sum%        cum   cum%
+     2.13s 30.65% 30.65%      2.13s 30.65%  internal/runtime/syscall/linux.Syscall6
+     1.11s 15.97% 46.62%      1.11s 15.97%  runtime.futex
+     0.11s  1.58% 48.20%      0.11s  1.58%  runtime.write1
+     0.09s  1.29% 49.50%      0.09s  1.29%  runtime.usleep
+     0.07s  1.01% 50.50%      0.07s  1.01%  runtime.memmove
+     0.06s  0.86% 51.37%      0.06s  0.86%  internal/runtime/maps.ctrlGroup.matchH2 (inline)
+     0.05s  0.72% 52.09%      0.06s  0.86%  runtime.mallocgcSmallScanNoHeaderSC5
+     0.05s  0.72% 52.81%      0.33s  4.75%  runtime.netpoll
+     0.05s  0.72% 53.53%      0.05s  0.72%  runtime.nextFreeFast (inline)
+     0.04s  0.58% 54.10%      0.14s  2.01%  encoding/json/v2.marshalEncode
+     0.04s  0.58% 54.68%      0.04s  0.58%  regexp/syntax.(*Inst).MatchRunePos
+     0.04s  0.58% 55.25%      0.04s  0.58%  runtime.memclrNoHeapPointers
+     0.04s  0.58% 55.83%      0.07s  1.01%  runtime.selectgo
+     0.04s  0.58% 56.40%      0.04s  0.58%  runtime.spanClass.sizeclass (inline)
+     0.03s  0.43% 56.83%      0.64s  9.21%  github.com/jackc/pgx/v5/pgproto3.(*Frontend).Receive
+     0.03s  0.43% 57.27%      0.34s  4.89%  go.opentelemetry.io/otel/sdk/trace.(*batchSpanProcessor).enqueueDrop
+     0.03s  0.43% 57.70%      0.13s  1.87%  regexp.(*Regexp).FindStringSubmatch
+     0.03s  0.43% 58.13%      0.13s  1.87%  runtime.newobject
+     0.03s  0.43% 58.56%      0.07s  1.01%  time.runtimeNow
+     0.02s  0.29% 58.85%      0.52s  7.48%  github.com/jackc/pgx/v5/multitracer.(*Tracer).TraceQueryEnd
+     0.02s  0.29% 59.14%      0.59s  8.49%  github.com/jackc/pgx/v5/pgproto3.(*chunkReader).Next
+     0.02s  0.29% 59.42%      0.12s  1.73%  github.com/jackc/pgx/v5/pgtype.(*Map).planEncodeDepth
+     0.02s  0.29% 59.71%      0.04s  0.58%  github.com/jackc/pgx/v5/pgtype.TryWrapFindUnderlyingTypeEncodePlan
+     0.02s  0.29% 60.00%      0.04s  0.58%  github.com/jackc/pgx/v5/pgtype.scanPlanTextAnyToUUIDScanner.Scan
+     0.02s  0.29% 60.29%      4.07s 58.56%  go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp.(*middleware).serveHTTP
+     0.02s  0.29% 60.58%      4.09s 58.85%  go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp.NewMiddleware.func2.1
+     0.02s  0.29% 60.86%      0.04s  0.58%  internal/runtime/maps.(*Map).getWithoutKeySmallFastStr
+     0.02s  0.29% 61.15%      0.12s  1.73%  net/http.(*connReader).Read
+     0.02s  0.29% 61.44%      0.10s  1.44%  regexp.(*Regexp).backtrack
+     0.02s  0.29% 61.73%      0.08s  1.15%  regexp.(*Regexp).tryBacktrack
+     0.02s  0.29% 62.01%      0.04s  0.58%  runtime.(*unwinder).resolveInternal
+     0.02s  0.29% 62.30%      0.30s  4.32%  runtime.mallocgc
+     0.02s  0.29% 62.59%      0.06s  0.86%  runtime.mapassign
+     0.02s  0.29% 62.88%      0.20s  2.88%  runtime.notesleep
+     0.02s  0.29% 63.17%      0.08s  1.15%  runtime.scanObject

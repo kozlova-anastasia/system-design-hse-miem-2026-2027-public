@@ -94,11 +94,22 @@ func (q *queries) SeatSold(ctx context.Context, eventID uuid.UUID, seatID int64)
 }
 
 // InsertHold — новый hold; нарушение uniq_active_hold / holds_taken_uidx → ErrSeatHeld.
-func (q *queries) InsertHold(ctx context.Context, h domain.Hold) error {
-	_, err := q.db.Exec(ctx, `/* booking.insert_hold */
-		INSERT INTO holds (id, event_id, seat_id, user_id, status, expires_at, created_at)
-		VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-		h.ID, h.EventID, h.SeatID, h.UserID, h.Status, h.ExpiresAt, h.CreatedAt)
+func (q *queries) InsertHold(ctx context.Context, h *domain.Hold) error {
+	// Один снимок и один обмен с БД для тарифа, продаж и записи цены.
+	err := q.db.QueryRow(ctx, `/* booking.insert_hold */
+ INSERT INTO holds (id, event_id, seat_id, user_id, status, expires_at, created_at,
+                    sector_id, sold_before, price_minor)
+ SELECT $1, $2, $3, $4, $5, $6, $7, $8, sales.n,
+        p.base_minor + (sales.n / p.step_size) * p.increment_minor
+ FROM pricing_policy p
+ CROSS JOIN (
+     SELECT count(*)::integer AS n FROM holds
+     WHERE event_id = $2 AND sector_id = $8 AND status = 'confirmed'
+ ) sales
+ WHERE p.singleton
+ RETURNING sold_before, price_minor`,
+		h.ID, h.EventID, h.SeatID, h.UserID, h.Status, h.ExpiresAt, h.CreatedAt, h.SectorID,
+	).Scan(&h.SoldBefore, &h.PriceMinor)
 	if db.IsUniqueViolation(err, "") {
 		return api.ErrSeatHeld
 	}
@@ -108,11 +119,11 @@ func (q *queries) InsertHold(ctx context.Context, h domain.Hold) error {
 	return nil
 }
 
-const holdCols = "id, event_id, seat_id, user_id, status, expires_at, created_at"
+const holdCols = "id, event_id, seat_id, user_id, status, expires_at, created_at, sector_id, sold_before, price_minor"
 
 func scanHold(row pgx.Row) (domain.Hold, error) {
 	var h domain.Hold
-	err := row.Scan(&h.ID, &h.EventID, &h.SeatID, &h.UserID, &h.Status, &h.ExpiresAt, &h.CreatedAt)
+	err := row.Scan(&h.ID, &h.EventID, &h.SeatID, &h.UserID, &h.Status, &h.ExpiresAt, &h.CreatedAt, &h.SectorID, &h.SoldBefore, &h.PriceMinor)
 	return h, err
 }
 

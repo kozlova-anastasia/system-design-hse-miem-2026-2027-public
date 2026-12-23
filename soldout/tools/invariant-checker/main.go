@@ -25,6 +25,15 @@ type invariant struct {
 }
 
 var invariants = []invariant{
+	{"I7", "сумма заказа совпадает с ценами резервов", `
+ SELECT count(*) FROM (
+ SELECT o.id FROM orders o LEFT JOIN order_items i ON i.order_id=o.id
+ LEFT JOIN holds h ON h.id=i.hold_id GROUP BY o.id
+ HAVING o.amount*100 IS DISTINCT FROM sum(h.price_minor)
+ ) violations`},
+	{"I8", "цена соответствует ступени при резерве", `
+ SELECT count(*) FROM holds h LEFT JOIN pricing_policy p ON p.singleton
+ WHERE h.price_minor IS DISTINCT FROM p.base_minor+(h.sold_before/p.step_size)*p.increment_minor`},
 	{"I1", "нет двух active hold на одно (event, seat)", `
 		SELECT count(*) FROM (
 			SELECT event_id, seat_id FROM holds WHERE status = 'active' GROUP BY event_id, seat_id HAVING count(*) > 1
