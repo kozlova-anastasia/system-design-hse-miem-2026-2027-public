@@ -27,7 +27,7 @@ type Tx interface {
 	LockSeat(ctx context.Context, eventID uuid.UUID, seatID int64) error
 	CountUserHolds(ctx context.Context, eventID, userID uuid.UUID) (int, error)
 	SeatSold(ctx context.Context, eventID uuid.UUID, seatID int64) (bool, error)
-	InsertHold(ctx context.Context, h domain.Hold) error
+	InsertHold(ctx context.Context, h *domain.Hold) error
 	GetHoldsForUpdate(ctx context.Context, ids []uuid.UUID) ([]domain.Hold, error)
 	UpdateHold(ctx context.Context, h domain.Hold) error
 	HoldsInOpenOrders(ctx context.Context, ids []uuid.UUID) (bool, error)
@@ -61,10 +61,9 @@ type ReleasedHold struct {
 
 // Options — настройки сервиса.
 type Options struct {
-	HoldTTL          time.Duration
-	TicketPriceMinor int64
-	Faults           faults.Flags
-	Events           eventbus.Publisher // события SeatStateChanged после commit; nil = не публиковать
+	HoldTTL time.Duration
+	Faults  faults.Flags
+	Events  eventbus.Publisher // события SeatStateChanged после commit; nil = не публиковать
 }
 
 // Service — реализация api.Service.
@@ -138,7 +137,8 @@ func (s *Service) CreateHold(ctx context.Context, in api.CreateHoldInput) (api.H
 		if sold {
 			return api.ErrSeatSold
 		}
-		return tx.InsertHold(ctx, hold) // I1: uniq_active_hold → ErrSeatHeld
+		hold.SectorID = seat.SectorID
+		return tx.InsertHold(ctx, &hold) // I1: uniq_active_hold → ErrSeatHeld
 	})
 	if err != nil {
 		return api.Hold{}, err
@@ -212,7 +212,7 @@ func (s *Service) CreateOrder(ctx context.Context, in api.CreateOrderInput) (api
 		if len(holds) != len(uniqueIDs(in.HoldIDs)) {
 			return api.ErrHoldNotFound
 		}
-		order, err = domain.NewOrder(holds, in.UserID, in.IdempotencyKey, s.opts.TicketPriceMinor, s.now())
+		order, err = domain.NewOrder(holds, in.UserID, in.IdempotencyKey, s.now())
 		if err != nil {
 			return err
 		}

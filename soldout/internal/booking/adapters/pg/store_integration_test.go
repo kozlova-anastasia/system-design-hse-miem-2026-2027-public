@@ -58,7 +58,7 @@ func TestConcurrentHolds_ExactlyOneWins(t *testing.T) {
 	eventID := uuid.MustParse("10000000-0000-4000-8000-000000000001")
 	venueID := uuid.MustParse("20000000-0000-4000-8000-000000000001")
 	svc := app.New(bookingpg.New(pool), fakeCatalog{eventID: eventID, venueID: venueID}, fakeQueue{}, fakePayment{}, fakeTickets{},
-		app.Options{HoldTTL: time.Minute, TicketPriceMinor: 100}, slog.Default())
+		app.Options{HoldTTL: time.Minute}, slog.Default())
 
 	const workers = 20
 	var wg sync.WaitGroup
@@ -125,7 +125,7 @@ func TestConcurrentHolds_ExactlyOneWins(t *testing.T) {
 		t.Fatalf("hold после освобождения: %v", err)
 	}
 	order, created, err := svc.CreateOrder(ctx, api.CreateOrderInput{HoldIDs: []uuid.UUID{h.ID}, UserID: user, IdempotencyKey: "k-1"})
-	if err != nil || !created || order.Status != api.OrderPending || order.AmountMinor != 100 {
+	if err != nil || !created || order.Status != api.OrderPending || order.AmountMinor != 500000 {
 		t.Fatalf("create order: %+v created=%v err=%v", order, created, err)
 	}
 	if again, created2, err := svc.CreateOrder(ctx, api.CreateOrderInput{HoldIDs: []uuid.UUID{h.ID}, UserID: user, IdempotencyKey: "k-1"}); err != nil || created2 || again.ID != order.ID {
@@ -155,6 +155,52 @@ func TestConcurrentHolds_ExactlyOneWins(t *testing.T) {
 	if _, err := svc.CreateHold(ctx, api.CreateHoldInput{EventID: eventID, SeatID: 101, UserID: uuid.New()}); !errors.Is(err, api.ErrAdmissionRequired) {
 		t.Fatalf("без токена ожидался ErrAdmissionRequired: %v", err)
 	}
+	// Первое место уже оплачено. Доводим сектор до границы ступени.
+	reserve := func(seat int64, user uuid.UUID) api.Hold {
+		h, err := svc.CreateHold(ctx, api.CreateHoldInput{EventID: eventID, SeatID: seat, UserID: user, AdmissionToken: "ok"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return h
+	}
+	buy := func(user uuid.UUID, ids ...uuid.UUID) api.Order {
+		o, _, err := svc.CreateOrder(ctx, api.CreateOrderInput{HoldIDs: ids, UserID: user, IdempotencyKey: uuid.NewString()})
+		if err != nil {
+			t.Fatal(err)
+		}
+		paid, err := svc.PayOrder(ctx, api.PayOrderInput{OrderID: o.ID})
+		if err != nil || paid.Status != api.OrderPaid {
+			t.Fatalf("оплата: %+v %v", paid, err)
+		}
+		return paid
+	}
+	for seat := int64(200); seat < 223; seat++ {
+		u := uuid.New()
+		buy(u, reserve(seat, u).ID)
+	}
+	buyer := uuid.New()
+	old := reserve(300, buyer)
+	if old.SoldBefore != 24 || old.PriceMinor != 500000 {
+		t.Fatalf("до порога: %+v", old)
+	}
+	u := uuid.New()
+	buy(u, reserve(301, u).ID)
+	for i := range workers {
+		wg.Go(func() {
+			h, err := svc.CreateHold(ctx, api.CreateHoldInput{EventID: eventID, SeatID: 400 + int64(i), UserID: uuid.New(), AdmissionToken: "ok"})
+			if err != nil || h.SoldBefore != 25 || h.PriceMinor != 525000 {
+				t.Errorf("после порога: %+v %v", h, err)
+			}
+		})
+	}
+	wg.Wait()
+	next := reserve(302, buyer)
+	if o := buy(buyer, old.ID, next.ID); o.AmountMinor != 1025000 {
+		t.Fatalf("смешанная цена: %+v", o)
+	}
+	if h := reserve(1001, uuid.New()); h.SoldBefore != 0 || h.PriceMinor != 500000 {
+		t.Fatalf("другой сектор: %+v", h)
+	}
 }
 
 type fakeCatalog struct{ eventID, venueID uuid.UUID }
@@ -167,7 +213,7 @@ func (f fakeCatalog) GetEvent(_ context.Context, id uuid.UUID) (catalogapi.Event
 	return catalogapi.Event{ID: id, VenueID: f.venueID, SalesState: catalogapi.SalesOpen}, nil
 }
 func (f fakeCatalog) GetSeat(_ context.Context, seatID int64) (catalogapi.Seat, error) {
-	return catalogapi.Seat{ID: seatID, VenueID: f.venueID}, nil
+	return catalogapi.Seat{ID: seatID, VenueID: f.venueID, SectorID: uuid.UUID{byte((seatID-1)/1000 + 1)}}, nil
 }
 func (f fakeCatalog) SeatMap(context.Context, uuid.UUID) (catalogapi.SeatMap, error) {
 	return catalogapi.SeatMap{}, nil
