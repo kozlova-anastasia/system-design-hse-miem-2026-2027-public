@@ -95,19 +95,21 @@ func (q *queries) SeatSold(ctx context.Context, eventID uuid.UUID, seatID int64)
 
 // InsertHold — новый hold; нарушение uniq_active_hold / holds_taken_uidx → ErrSeatHeld.
 func (q *queries) InsertHold(ctx context.Context, h *domain.Hold) error {
-	var base, increment int64
-	var step int
-	if err := q.db.QueryRow(ctx, `/* booking.tariff */ SELECT base_minor,step_size,increment_minor FROM pricing_policy WHERE singleton`).Scan(&base, &step, &increment); err != nil {
-		return fmt.Errorf("booking/pg: тариф: %w", err)
-	}
-	if err := q.db.QueryRow(ctx, `/* booking.sector_sales */ SELECT count(*) FROM holds WHERE event_id=$1 AND sector_id=$2 AND status='confirmed'`, h.EventID, h.SectorID).Scan(&h.SoldBefore); err != nil {
-		return fmt.Errorf("booking/pg: продажи сектора: %w", err)
-	}
-	h.PriceMinor = base + int64(h.SoldBefore/step)*increment
-	_, err := q.db.Exec(ctx, `/* booking.insert_hold */
-		INSERT INTO holds (id, event_id, seat_id, user_id, status, expires_at, created_at, sector_id, sold_before, price_minor)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
-		h.ID, h.EventID, h.SeatID, h.UserID, h.Status, h.ExpiresAt, h.CreatedAt, h.SectorID, h.SoldBefore, h.PriceMinor)
+	// Один снимок и один обмен с БД для тарифа, продаж и записи цены.
+	err := q.db.QueryRow(ctx, `/* booking.insert_hold */
+ INSERT INTO holds (id, event_id, seat_id, user_id, status, expires_at, created_at,
+                    sector_id, sold_before, price_minor)
+ SELECT $1, $2, $3, $4, $5, $6, $7, $8, sales.n,
+        p.base_minor + (sales.n / p.step_size) * p.increment_minor
+ FROM pricing_policy p
+ CROSS JOIN (
+     SELECT count(*)::integer AS n FROM holds
+     WHERE event_id = $2 AND sector_id = $8 AND status = 'confirmed'
+ ) sales
+ WHERE p.singleton
+ RETURNING sold_before, price_minor`,
+		h.ID, h.EventID, h.SeatID, h.UserID, h.Status, h.ExpiresAt, h.CreatedAt, h.SectorID,
+	).Scan(&h.SoldBefore, &h.PriceMinor)
 	if db.IsUniqueViolation(err, "") {
 		return api.ErrSeatHeld
 	}
