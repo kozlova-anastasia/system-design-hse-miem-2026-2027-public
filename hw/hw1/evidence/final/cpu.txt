@@ -1,0 +1,44 @@
+File: soldout
+Build ID: 598840ae32419bcdce9fa098b71b3cadcf7831fe
+Type: cpu
+Time: 2026-12-23 14:04:01 MSK
+Duration: 23s, Total samples = 7.16s (31.13%)
+Showing nodes accounting for 4.50s, 62.85% of 7.16s total
+Dropped 506 nodes (cum <= 0.04s)
+Showing top 35 nodes out of 329
+      flat  flat%   sum%        cum   cum%
+     2.10s 29.33% 29.33%      2.10s 29.33%  internal/runtime/syscall/linux.Syscall6
+     1.15s 16.06% 45.39%      1.15s 16.06%  runtime.futex
+     0.14s  1.96% 47.35%      0.14s  1.96%  runtime.write1
+     0.09s  1.26% 48.60%      0.09s  1.26%  runtime.usleep
+     0.08s  1.12% 49.72%      0.08s  1.12%  runtime.memmove
+     0.06s  0.84% 50.56%      0.06s  0.84%  internal/runtime/maps.ctrlGroup.matchH2 (inline)
+     0.06s  0.84% 51.40%      0.06s  0.84%  runtime.nextFreeFast (inline)
+     0.05s   0.7% 52.09%      0.05s   0.7%  runtime.memclrNoHeapPointers
+     0.04s  0.56% 52.65%      0.78s 10.89%  github.com/jackc/pgx/v5/pgconn/internal/bgreader.(*BGReader).Read
+     0.04s  0.56% 53.21%      0.04s  0.56%  github.com/prometheus/client_golang/prometheus.(*histogram).findBucket
+     0.04s  0.56% 53.77%      0.07s  0.98%  google.golang.org/protobuf/internal/impl.(*MessageInfo).sizePointerSlow
+     0.04s  0.56% 54.33%      0.94s 13.13%  internal/poll.(*FD).Read
+     0.04s  0.56% 54.89%      0.04s  0.56%  runtime.(*mspan).writeHeapBitsSmall
+     0.04s  0.56% 55.45%      0.95s 13.27%  runtime.findRunnable
+     0.04s  0.56% 56.01%      0.04s  0.56%  runtime.findfunc
+     0.04s  0.56% 56.56%      0.11s  1.54%  runtime.mapaccess2_faststr
+     0.04s  0.56% 57.12%      0.06s  0.84%  runtime.selectgo
+     0.04s  0.56% 57.68%      0.09s  1.26%  sync.(*Pool).Get
+     0.03s  0.42% 58.10%      0.13s  1.82%  github.com/jackc/pgx/v5/pgtype.(*Map).planScan
+     0.03s  0.42% 58.52%      1.05s 14.66%  runtime.schedule
+     0.03s  0.42% 58.94%      0.16s  2.23%  runtime.stealWork
+     0.02s  0.28% 59.22%      0.06s  0.84%  encoding/json/v2.makeStructArshaler.func2
+     0.02s  0.28% 59.50%      0.05s   0.7%  github.com/exaring/otelpgx.(*Tracer).TraceAcquireStart
+     0.02s  0.28% 59.78%      1.37s 19.13%  github.com/jackc/pgx/v5.(*Conn).Query
+     0.02s  0.28% 60.06%      0.86s 12.01%  github.com/jackc/pgx/v5/pgconn.(*PgConn).peekMessage
+     0.02s  0.28% 60.34%      0.62s  8.66%  github.com/jackc/pgx/v5/pgconn.(*PgConn).receiveMessage
+     0.02s  0.28% 60.61%      0.12s  1.68%  github.com/jackc/pgx/v5/pgconn/ctxwatch.(*ContextWatcher).Unwatch
+     0.02s  0.28% 60.89%      0.84s 11.73%  github.com/jackc/pgx/v5/pgproto3.(*Frontend).Receive
+     0.02s  0.28% 61.17%      0.08s  1.12%  github.com/jackc/pgx/v5/pgtype.(*Map).planEncode
+     0.02s  0.28% 61.45%      0.04s  0.56%  github.com/jackc/pgx/v5/pgtype.TryWrapPtrSliceScanPlan
+     0.02s  0.28% 61.73%      4.19s 58.52%  go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp.(*middleware).serveHTTP
+     0.02s  0.28% 62.01%      0.81s 11.31%  io.ReadAtLeast
+     0.02s  0.28% 62.29%      0.04s  0.56%  regexp.(*Regexp).tryBacktrack
+     0.02s  0.28% 62.57%      0.11s  1.54%  runtime.(*mcentral).cacheSpan
+     0.02s  0.28% 62.85%      0.04s  0.56%  runtime.convT

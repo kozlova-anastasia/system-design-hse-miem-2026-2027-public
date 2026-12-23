@@ -1,0 +1,35 @@
+ calls |    ms     | mean_ms | shared_blks_hit |                                                        left
+-------+-----------+---------+-----------------+---------------------------------------------------------------------------------------------------------------------
+  2296 | 23006.176 | 10.0201 |           20508 | /* catalog.bump_sector_version */                                                                                  +
+       |           |         |                 |                         INSERT INTO catalog_sector_version (event_id, sector_id, version, updated_at)
+  5541 |  1171.543 |  0.2114 |           65880 | /* booking.get_order */ SELECT o.id, o.event_id, o.user_id, o.status, o.amount::text, o.idempotency_key, o.created_
+  1847 |   940.164 |  0.5090 |           27801 | /* booking.insert_order_item */ INSERT INTO order_items (order_id, hold_id) VALUES ($1, $2)
+  1847 |   883.931 |  0.4786 |           36191 | /* booking.insert_hold */                                                                                          +
+       |           |         |                 |                 INSERT INTO holds (id, event_id, seat_id, user_id, status, expires_at, created_at, sect
+  1650 |   828.518 |  0.5021 |           11794 | /* notifier.processed_insert */                                                                                    +
+       |           |         |                 |                         INSERT INTO notifier.processed_events (event_id, consumer) VALUES ($1, $2)                 +
+       |           |         |                 |                         ON
+  1847 |   484.368 |  0.2622 |           13343 | /* queue.insert_admission */                                                                                       +
+       |           |         |                 |                 INSERT INTO admissions (token, event_id, user_id, issued_at, expires_at) VALUES ($1,
+  1847 |   475.102 |  0.2572 |           25878 | /* booking.update_hold */ UPDATE holds SET status = $2, expires_at = $3 WHERE id = $1
+  1847 |   471.666 |  0.2554 |           19746 | /* booking.list_user_orders */ SELECT o.id, o.event_id, o.user_id, o.status, o.amount::text, o.idempotency_key, o.c
+  5541 |   461.609 |  0.0833 |           11082 | SELECT $2 FROM ONLY "public"."events" x WHERE "id" OPERATOR(pg_catalog.=) $1 FOR KEY SHARE OF x
+  1847 |   459.009 |  0.2485 |            7388 | /* catalog.get_seat */                                                                                             +
+       |           |         |                 |                 SELECT s.id, s.sector_id, sec.venue_id, s.row_no, s.seat_no                                        +
+       |           |         |                 |                 FROM seats s JOIN sectors se
+  1646 |   385.063 |  0.2339 |           16862 | /* notifier.notification_insert */                                                                                 +
+       |           |         |                 |                                 INSERT INTO notifications (id, order_id, event_id, user_id, kind, payload, s
+  1588 |   345.263 |  0.2174 |           10190 | /* notifier.notification_status */                                                                                 +
+       |           |         |                 |                 UPDATE notifications SET status = $2, attempts = greatest(attempts, $3), updat
+  1847 |   330.223 |  0.1788 |           52267 | /* booking.sector_sales */ SELECT count(*) FROM holds WHERE event_id=$1 AND sector_id=$2 AND status=$3
+  1847 |   269.305 |  0.1458 |           18522 | /* booking.insert_order */                                                                                         +
+       |           |         |                 |                 INSERT INTO orders (id, event_id, user_id, status, amount, idempotency_key, created_at
+  5541 |   262.072 |  0.0473 |           21547 | /* booking.holds_for_update */ SELECT id, event_id, seat_id, user_id, status, expires_at, created_at, sector_id, so
+  1847 |   211.742 |  0.1146 |            9235 | SELECT $2 FROM ONLY "public"."seats" x WHERE "id" OPERATOR(pg_catalog.=) $1 FOR KEY SHARE OF x
+  1847 |   210.549 |  0.1140 |           21913 | /* ticketing.insert */                                                                                             +
+       |           |         |                 |                 INSERT INTO tickets (id, order_id, event_id, seat_id, code, issued_at) VALUES ($1, $2, $3,
+  3694 |   209.443 |  0.0567 |            3694 | /* catalog.get_event */ SELECT id, name, venue_id, starts_at, sales_open_at, sales_state FROM events WHERE id = $1
+  2296 |   188.209 |  0.0820 |           13943 | /* catalog.projection_upsert */                                                                                    +
+       |           |         |                 |                         INSERT INTO catalog_seat_state (event_id, seat_id, sector_id, state, version, up
+  1847 |   181.090 |  0.0980 |           11710 | /* booking.update_order */ UPDATE orders SET status = $2, updated_at = $3 WHERE id = $1
+(20 rows)

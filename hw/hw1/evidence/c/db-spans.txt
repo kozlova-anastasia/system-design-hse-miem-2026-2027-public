@@ -1,0 +1,2 @@
+db_query_duration_seconds_sum{query="booking.insert_hold"} 2.727177627999997
+db_query_duration_seconds_count{query="booking.insert_hold"} 1001

@@ -1,0 +1,23 @@
+ calls |    ms    | mean_ms | shared_blks_hit |                                                                       left
+-------+----------+---------+-----------------+---------------------------------------------------------------------------------------------------------------------------------------------------
+  1988 | 3264.165 |  1.6419 |            8655 | /* catalog.bump_sector_version */ INSERT INTO catalog_sector_version (event_id, sector_id, version, updated_at) VALUES ($1, $2, $3, now()) ON CON
+  2982 |  359.319 |  0.1205 |           30223 | /* booking.get_order */ SELECT o.id, o.event_id, o.user_id, o.status, o.amount::text, o.idempotency_key, o.created_at, o.updated_at, coalesce(arr
+   994 |  306.713 |  0.3086 |           10318 | /* booking.list_user_orders */ SELECT o.id, o.event_id, o.user_id, o.status, o.amount::text, o.idempotency_key, o.created_at, o.updated_at, coale
+   994 |  270.849 |  0.2725 |           15183 | /* booking.insert_order_item */ INSERT INTO order_items (order_id, hold_id) VALUES ($1, $2)
+   994 |  269.178 |  0.2708 |            9893 | /* booking.insert_order */ INSERT INTO orders (id, event_id, user_id, status, amount, idempotency_key, created_at, updated_at) VALUES ($1, $2, $3
+   584 |  254.086 |  0.4351 |           23749 | /* booking.insert_hold */ INSERT INTO holds (id, event_id, seat_id, user_id, status, expires_at, created_at, sector_id, sold_before, price_minor)
+   410 |  233.476 |  0.5695 |           15488 | /* booking.insert_hold */ INSERT INTO holds (id, event_id, seat_id, user_id, status, expires_at, created_at, sector_id, sold_before, price_minor)
+  2982 |  208.424 |  0.0699 |            5964 | SELECT $2 FROM ONLY "public"."events" x WHERE "id" OPERATOR(pg_catalog.=) $1 FOR KEY SHARE OF x
+   994 |  202.359 |  0.2036 |            3976 | /* catalog.get_seat */ SELECT s.id, s.sector_id, sec.venue_id, s.row_no, s.seat_no FROM seats s JOIN sectors sec ON sec.id = s.sector_id WHERE s.
+  1988 |  192.089 |  0.0966 |            1988 | /* catalog.get_event */ SELECT id, name, venue_id, starts_at, sales_open_at, sales_state FROM events WHERE id = $1
+   994 |  190.147 |  0.1913 |            6850 | /* queue.insert_admission */ INSERT INTO admissions (token, event_id, user_id, issued_at, expires_at) VALUES ($1, $2, $3, $4, $5)
+   994 |  190.045 |  0.1912 |           15041 | /* booking.update_hold */ UPDATE holds SET status = $2, expires_at = $3 WHERE id = $1
+   996 |  166.033 |  0.1667 |            7293 | /* notifier.processed_insert */ INSERT INTO notifier.processed_events (event_id, consumer) VALUES ($1, $2) ON CONFLICT DO NOTHING RETURNING $3
+  1988 |  156.240 |  0.0786 |           11853 | /* catalog.projection_upsert */ INSERT INTO catalog_seat_state (event_id, seat_id, sector_id, state, version, updated_at) VALUES ($1, $2, $3, $4,
+   985 |  147.396 |  0.1496 |            5606 | /* notifier.notification_status */ UPDATE notifications SET status = $2, attempts = greatest(attempts, $3), updated_at = now() WHERE id = $1
+  2982 |  124.789 |  0.0418 |           11931 | /* booking.holds_for_update */ SELECT id, event_id, seat_id, user_id, status, expires_at, created_at, sector_id, sold_before, price_minor FROM ho
+   994 |  112.221 |  0.1129 |           11248 | /* ticketing.insert */ INSERT INTO tickets (id, order_id, event_id, seat_id, code, issued_at) VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT (order_
+   994 |  106.673 |  0.1073 |            3865 | /* ticketing.list_by_orders */ SELECT id, order_id, event_id, seat_id, code, issued_at FROM tickets WHERE order_id = ANY($1) ORDER BY issued_at,
+   994 |  104.961 |  0.1056 |           10095 | /* notifier.notification_insert */ INSERT INTO notifications (id, order_id, event_id, user_id, kind, payload, status, created_at, updated_at) VAL
+  1988 |  101.018 |  0.0508 |            9358 | /* booking.lock_order */ SELECT id FROM orders WHERE id = $1 FOR UPDATE
+(20 rows)

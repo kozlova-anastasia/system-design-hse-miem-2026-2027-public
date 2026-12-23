@@ -1,0 +1,44 @@
+File: soldout
+Build ID: 9f184a44e6fa573cb23aff4dcec03fb19fa5672e
+Type: cpu
+Time: 2026-12-23 13:56:48 MSK
+Duration: 23s, Total samples = 8.81s (38.30%)
+Showing nodes accounting for 5.22s, 59.25% of 8.81s total
+Dropped 645 nodes (cum <= 0.04s)
+Showing top 35 nodes out of 370
+      flat  flat%   sum%        cum   cum%
+     3.04s 34.51% 34.51%      3.04s 34.51%  internal/runtime/syscall/linux.Syscall6
+     0.39s  4.43% 38.93%      0.39s  4.43%  runtime.futex
+     0.16s  1.82% 40.75%      0.16s  1.82%  runtime.memclrNoHeapPointers
+     0.16s  1.82% 42.57%      0.16s  1.82%  runtime.memmove
+     0.11s  1.25% 43.81%      0.11s  1.25%  internal/sync.(*Mutex).Lock (inline)
+     0.08s  0.91% 44.72%      0.08s  0.91%  runtime.nanotime (inline)
+     0.08s  0.91% 45.63%      0.08s  0.91%  runtime.nextFreeFast (inline)
+     0.07s  0.79% 46.42%      0.07s  0.79%  runtime.(*mspan).writeHeapBitsSmall
+     0.06s  0.68% 47.11%      0.09s  1.02%  context.value
+     0.06s  0.68% 47.79%      0.56s  6.36%  github.com/jackc/pgx/v5/pgconn/internal/bgreader.(*BGReader).Read
+     0.06s  0.68% 48.47%      0.08s  0.91%  runtime.mallocgcSmallScanNoHeaderSC2
+     0.06s  0.68% 49.15%      0.12s  1.36%  runtime.scanObjectsSmall
+     0.06s  0.68% 49.83%      0.06s  0.68%  runtime.write1
+     0.05s  0.57% 50.40%      0.12s  1.36%  github.com/jackc/pgx/v5/pgconn/ctxwatch.(*ContextWatcher).Unwatch
+     0.05s  0.57% 50.96%      0.09s  1.02%  regexp.(*Regexp).tryBacktrack
+     0.05s  0.57% 51.53%      0.05s  0.57%  runtime.spanClass.sizeclass (inline)
+     0.04s  0.45% 51.99%      0.05s  0.57%  context.(*cancelCtx).Done
+     0.04s  0.45% 52.44%      0.10s  1.14%  fmt.(*pp).printArg
+     0.04s  0.45% 52.89%      0.08s  0.91%  github.com/exaring/otelpgx.(*Tracer).recordOperationDuration
+     0.04s  0.45% 53.35%      0.64s  7.26%  github.com/jackc/pgx/v5/pgproto3.(*Frontend).Receive
+     0.04s  0.45% 53.80%      0.10s  1.14%  github.com/jackc/pgx/v5/pgtype.(*Map).planEncode
+     0.04s  0.45% 54.26%      0.12s  1.36%  go.opentelemetry.io/otel/sdk/trace.(*tracer).newSpan
+     0.04s  0.45% 54.71%      5.91s 67.08%  net/http.HandlerFunc.ServeHTTP
+     0.04s  0.45% 55.16%      0.05s  0.57%  runtime.findObject
+     0.04s  0.45% 55.62%      0.61s  6.92%  runtime.mallocgc
+     0.04s  0.45% 56.07%      0.08s  0.91%  runtime.scanObject
+     0.04s  0.45% 56.53%      0.10s  1.14%  runtime.selectgo
+     0.03s  0.34% 56.87%      0.39s  4.43%  github.com/exaring/otelpgx.(*Tracer).TraceQueryEnd
+     0.03s  0.34% 57.21%      0.45s  5.11%  github.com/jackc/pgx/v5.(*ExtendedQueryBuilder).Build
+     0.03s  0.34% 57.55%      0.12s  1.36%  go.opentelemetry.io/otel/sdk/trace.(*recordingSpan).SetAttributes
+     0.03s  0.34% 57.89%      0.17s  1.93%  go.opentelemetry.io/otel/sdk/trace.(*recordingSpan).snapshot
+     0.03s  0.34% 58.23%      0.07s  0.79%  go.opentelemetry.io/otel/trace.NewSpanStartConfig
+     0.03s  0.34% 58.57%      0.60s  6.81%  internal/poll.(*FD).Read
+     0.03s  0.34% 58.91%      0.15s  1.70%  runtime.(*mcentral).cacheSpan
+     0.03s  0.34% 59.25%      0.76s  8.63%  runtime.findRunnable

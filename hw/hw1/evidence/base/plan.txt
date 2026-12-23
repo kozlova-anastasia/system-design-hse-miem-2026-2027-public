@@ -1,0 +1,20 @@
+ANALYZE
+                                                                                 QUERY PLAN
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=75.33..75.34 rows=1 width=8) (actual time=0.171..0.172 rows=1 loops=1)
+   Buffers: shared hit=43
+   ->  Seq Scan on holds  (cost=0.00..75.32 rows=1 width=0) (actual time=0.169..0.169 rows=0 loops=1)
+         Filter: ((event_id = '10000000-0000-4000-8000-000000000001'::uuid) AND (sector_id = '30000000-0000-4000-8000-0000000003eb'::uuid) AND (status = 'confirmed'::text))
+         Rows Removed by Filter: 1847
+         Buffers: shared hit=43
+ Planning:
+   Buffers: shared hit=32
+ Planning Time: 0.292 ms
+ Execution Time: 0.193 ms
+(10 rows)
+
+              sector_id               | count |  min   |   max   | max
+--------------------------------------+-------+--------+---------+-----
+ 30000000-0000-4000-8000-0000000003e9 |  1000 | 500000 | 1400000 | 910
+ 30000000-0000-4000-8000-0000000003ea |   847 | 500000 | 1250000 | 765
+(2 rows)

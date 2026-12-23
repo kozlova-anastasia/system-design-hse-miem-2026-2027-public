@@ -1,0 +1,8 @@
+ calls |   ms    | mean_ms | shared_blks_hit |                                                                       left
+-------+---------+---------+-----------------+---------------------------------------------------------------------------------------------------------------------------------------------------
+  2000 | 435.830 |  0.2179 |            8137 | /* catalog.bump_sector_version */ INSERT INTO catalog_sector_version (event_id, sector_id, version, updated_at) VALUES ($1, $2, $3, now()) ON CON
+  1000 | 299.446 |  0.2994 |           37907 | /* booking.insert_hold */ INSERT INTO holds (id, event_id, seat_id, user_id, status, expires_at, created_at, sector_id, sold_before, price_minor)
+  1000 | 239.378 |  0.2394 |           11200 | /* ticketing.insert */ INSERT INTO tickets (id, order_id, event_id, seat_id, code, issued_at) VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT (order_
+  3000 | 215.764 |  0.0719 |           27783 | /* booking.get_order */ SELECT o.id, o.event_id, o.user_id, o.status, o.amount::text, o.idempotency_key, o.created_at, o.updated_at, coalesce(arr
+  1002 | 190.064 |  0.1897 |            7386 | /* notifier.processed_insert */ INSERT INTO notifier.processed_events (event_id, consumer) VALUES ($1, $2) ON CONFLICT DO NOTHING RETURNING $3
+(5 rows)

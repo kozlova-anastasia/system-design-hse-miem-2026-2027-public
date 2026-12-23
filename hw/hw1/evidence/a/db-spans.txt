@@ -1,0 +1,6 @@
+db_query_duration_seconds_sum{query="booking.insert_hold"} 0.8387076229999996
+db_query_duration_seconds_count{query="booking.insert_hold"} 1001
+db_query_duration_seconds_sum{query="booking.sector_sales"} 0.7865882350000004
+db_query_duration_seconds_count{query="booking.sector_sales"} 1001
+db_query_duration_seconds_sum{query="booking.tariff"} 0.36627708000000014
+db_query_duration_seconds_count{query="booking.tariff"} 1001
